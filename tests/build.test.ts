@@ -128,7 +128,6 @@ describe("browser packages", () => {
 
       const bundle = await readFile(`${root}/background.js`, "utf8");
       expect(bundle).not.toContain('from "');
-      expect(bundle).not.toContain("old/");
       expect(bundle).toContain("test-sentinel-key");
       expect(bundle).toContain("test-smithsonian-key");
       expect(bundle).not.toContain("__SMITHSONIAN_API_KEY__");

@@ -44,10 +44,11 @@ Stellar Photos is built with TypeScript, [Lit](https://lit.dev/), and [WXT](http
 
 ### Setup & Commands
 
-1. **Install dependencies**:
+1. **Install dependencies and configure API keys**:
 
    ```bash
    npm install
+   cp .env.example .env  # set UNSPLASH_ACCESS_KEY and SMITHSONIAN_API_KEY
    ```
 
 2. **Development mode**:
@@ -59,31 +60,32 @@ Stellar Photos is built with TypeScript, [Lit](https://lit.dev/), and [WXT](http
 3. **Production build**:
 
    ```bash
-   # Set UNSPLASH_ACCESS_KEY and SMITHSONIAN_API_KEY in your environment or .env file
    npm run build        # builds dist/chrome and dist/firefox
+   npm run lint:firefox # lint dist/firefox with web-ext
    ```
 
 4. **Code quality & tests**:
    ```bash
-   npm run check        # run Biome linter and formatter checks
+   npm run check        # run Biome linter and formatter checks (npm run check:fix to auto-fix)
    npm run typecheck    # run TypeScript compiler check
-   npm test             # run Vitest test suite
+   npm test             # run full Vitest suite (unit + build tests)
+   npm run test:unit    # run fast unit tests only (npm run test:watch for watch mode)
    ```
 
 ### Browser tests
 
 ```bash
 npx playwright install chromium  # once; add --with-deps on Linux CI
-npm run test:e2e                  # build and test the Chrome extension
-npm run test:e2e -- --headed      # watch the test in Chromium
+npm run test:e2e                 # build and run the Playwright E2E suite
+npm run test:e2e:only            # re-run Playwright without rebuilding
+npm run test:e2e:ui              # open Playwright UI mode without rebuilding
+npm run test:e2e -- --headed     # watch tests in Chromium
 ```
 
-Playwright loads the built extension into a fresh Chromium profile for each
-test, following the [extension testing setup](https://playwright.dev/docs/chrome-extensions).
-The first test changes photo frequency through Settings and verifies it survives
-a reload, using real extension storage. It runs offline and needs no API keys.
-The test build goes into `.wxt-e2e-dist`; regular builds in `dist` are untouched.
-Vitest remains the unit test runner (`npm test`).
+Playwright loads the built extension from `.wxt-e2e-dist` into an isolated
+Chromium profile for each test, using recorded API and image fixtures so the
+suite runs offline with no API keys required. Regular builds in `dist` are
+untouched. Vitest remains the unit and build test runner (`npm test`).
 
 ## Contribute
 

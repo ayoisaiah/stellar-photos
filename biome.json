@@ -5,7 +5,6 @@
     "ignoreUnknown": false,
     "includes": [
       "**",
-      "!old/**",
       "!.wxt/**",
       "!dist/**",
       "!node_modules/**",
@@ -96,8 +95,7 @@
         "useGetterReturn": "error",
         "useNamespaceKeyword": "error"
       }
-    },
-    "includes": ["**", "!old/**", "!src/icons/index.d.ts"]
+    }
   },
   "javascript": {
     "formatter": {

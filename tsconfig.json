@@ -19,5 +19,5 @@
     "playwright.config.ts",
     "wxt.config.ts"
   ],
-  "exclude": ["old", "_src", "dist"]
+  "exclude": ["dist"]
 }
