@@ -136,38 +136,46 @@ describe("browser packages", () => {
     },
   );
 
-  it("refuses a production build without a key", () => {
-    process.env.STELLAR_ENV_FILE = ".missing-test-env";
+  it.each(["development", "production"] as const)(
+    "refuses a %s build without an Unsplash key",
+    (mode) => {
+      vi.stubEnv("STELLAR_ENV_FILE", ".missing-test-env");
 
-    expect(() =>
-      config.vite?.({
-        browser: "chrome",
-        command: "build",
-        manifestVersion: 3,
-        mode: "production",
-      }),
-    ).toThrow("UNSPLASH_ACCESS_KEY is required for a production build");
+      try {
+        expect(() =>
+          config.vite?.({
+            browser: "chrome",
+            command: mode === "development" ? "serve" : "build",
+            manifestVersion: 3,
+            mode,
+          }),
+        ).toThrow("UNSPLASH_ACCESS_KEY is required");
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    },
+  );
 
-    delete process.env.STELLAR_ENV_FILE;
-  });
+  it.each(["development", "production"] as const)(
+    "refuses a %s build without a Smithsonian key",
+    (mode) => {
+      vi.stubEnv("UNSPLASH_ACCESS_KEY", "test-key");
+      vi.stubEnv("SMITHSONIAN_API_KEY", " ");
 
-  it("requires a Smithsonian key for production builds", () => {
-    vi.stubEnv("UNSPLASH_ACCESS_KEY", "test-key");
-    vi.stubEnv("SMITHSONIAN_API_KEY", " ");
-
-    try {
-      expect(() =>
-        config.vite?.({
-          browser: "chrome",
-          command: "build",
-          manifestVersion: 3,
-          mode: "production",
-        }),
-      ).toThrow("SMITHSONIAN_API_KEY is required for a production build");
-    } finally {
-      vi.unstubAllEnvs();
-    }
-  });
+      try {
+        expect(() =>
+          config.vite?.({
+            browser: "chrome",
+            command: mode === "development" ? "serve" : "build",
+            manifestVersion: 3,
+            mode,
+          }),
+        ).toThrow("SMITHSONIAN_API_KEY is required");
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    },
+  );
 
   it("maps development bundles to their TypeScript and CSS sources", async () => {
     const result = spawnSync(

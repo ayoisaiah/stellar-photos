@@ -10,6 +10,9 @@ export default defineConfig({
   manifestVersion: 3,
   outDir: process.env.STELLAR_OUT_DIR ?? "dist",
   outDirTemplate: "{{browser}}",
+  webExt: {
+    chromiumArgs: ["--user-data-dir=./.wxt/chrome-data"],
+  },
   manifest: ({ browser }) => ({
     name: "Stellar Photos",
     description:
@@ -52,15 +55,15 @@ export default defineConfig({
       process.argv.includes("prepare") ||
       process.env.npm_lifecycle_event === "prepare";
 
-    if (mode === "production" && !isPreparing) {
+    if (!isPreparing) {
       if (!unsplashAccessKey) {
         throw new Error(
-          "UNSPLASH_ACCESS_KEY is required for a production build",
+          "UNSPLASH_ACCESS_KEY is required. Copy .env.example to .env and set your key.",
         );
       }
       if (!smithsonianApiKey) {
         throw new Error(
-          "SMITHSONIAN_API_KEY is required for a production build",
+          "SMITHSONIAN_API_KEY is required. Copy .env.example to .env and set your key.",
         );
       }
     }
@@ -75,12 +78,8 @@ export default defineConfig({
       },
       define: {
         __APP_VERSION__: JSON.stringify(packageJson.version),
-        __UNSPLASH_ACCESS_KEY__: JSON.stringify(
-          unsplashAccessKey || "development-key",
-        ),
-        __SMITHSONIAN_API_KEY__: JSON.stringify(
-          smithsonianApiKey || "DEMO_KEY",
-        ),
+        __UNSPLASH_ACCESS_KEY__: JSON.stringify(unsplashAccessKey),
+        __SMITHSONIAN_API_KEY__: JSON.stringify(smithsonianApiKey),
       },
       server: {
         cors: true,
