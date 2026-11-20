@@ -43,7 +43,7 @@
 
 ## Git
 
-- Pre-commit runs `biome check --write` on staged `.ts` files, `tsc --noEmit`, and the full test suite.
+- Pre-commit runs `biome check --write` on staged `.ts`, `.css`, and `.json` files, `tsc --noEmit`, and the Vitest suite. Pre-push runs the Playwright E2E suite.
 - Never bypass hooks with `--no-verify` or `SKIP_SIMPLE_GIT_HOOKS=1`.
 - When committing, always follow existing repo conventions.
 

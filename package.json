@@ -14,8 +14,13 @@
     "chrome:prod": "wxt build -b chrome --mv3",
     "typecheck": "wxt prepare && tsc --noEmit",
     "test": "vitest run tests",
+    "test:unit": "vitest run tests --exclude tests/build.test.ts",
+    "test:watch": "vitest tests --exclude tests/build.test.ts",
+    "test:build": "vitest run tests/build.test.ts",
     "pretest:e2e": "STELLAR_OUT_DIR=.wxt-e2e-dist UNSPLASH_ACCESS_KEY=test-key SMITHSONIAN_API_KEY=test-key wxt build -b chrome --mv3",
     "test:e2e": "playwright test",
+    "test:e2e:only": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "lint": "biome lint .",
     "lint:firefox": "web-ext lint --source-dir dist/firefox",
     "fmt": "biome format --write .",
@@ -37,10 +42,11 @@
     "wxt": "^0.21.4"
   },
   "lint-staged": {
-    "*.ts": "biome check --write --no-errors-on-unmatched"
+    "*.{ts,css,json}": "biome check --write --no-errors-on-unmatched"
   },
   "simple-git-hooks": {
-    "pre-commit": "npx lint-staged && npm run typecheck && npm test && npm run test:e2e"
+    "pre-commit": "npx lint-staged && npm run typecheck && npm test",
+    "pre-push": "npm run test:e2e"
   },
   "dependencies": {
     "@lucide/icons": "^1.53.0",
