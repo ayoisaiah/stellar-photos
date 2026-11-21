@@ -34,6 +34,7 @@ class UnsplashSettings extends LitElement {
 
   private saveStatus = new SaveStatusController(this);
   private confirmedCustomAccessKey = "";
+  private saveRevision = 0;
 
   @state()
   private accessor validatingAccessKey = false;
@@ -232,16 +233,24 @@ class UnsplashSettings extends LitElement {
 
     if (Object.keys(changed).length === 0) return;
 
+    const revision = ++this.saveRevision;
     const previousSettings = this.settings;
     this.settings = { ...this.settings, ...changed };
     this.saveStatus.set("saving");
 
     try {
-      await setUnsplashSettings(changed);
-      this.saveStatus.set("saved");
+      const updated = await setUnsplashSettings(changed);
+      if (this.saveRevision === revision) {
+        this.settings = updated;
+        this.saveStatus.set("saved");
+      }
     } catch {
-      this.settings = await getUnsplashSettings().catch(() => previousSettings);
-      this.saveStatus.set("error");
+      if (this.saveRevision === revision) {
+        this.settings = await getUnsplashSettings().catch(
+          () => previousSettings,
+        );
+        this.saveStatus.set("error");
+      }
     }
   };
 
