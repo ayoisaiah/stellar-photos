@@ -7,7 +7,6 @@ on:
   pull_request:
     branches:
       - master
-  workflow_call:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -21,34 +20,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - name: Run verification suite
+        uses: ./.github/actions/verify
         with:
-          node-version: 26
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run Biome check
-        run: npm run check
-
-      - name: Run TypeScript typecheck
-        run: npm run typecheck
-
-      - name: Run Vitest test suite
-        run: npm test
-
-      - name: Install Playwright browsers
-        run: npx playwright install chromium --with-deps
-
-      - name: Run Playwright E2E tests
-        run: npm run test:e2e
-
-      - name: Verify production build
-        run: npm run build
-        env:
-          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY || 'test-ci-key' }}
-
-      - name: Lint Firefox extension
-        run: npm run lint:firefox
+          unsplash-access-key: ${{ secrets.UNSPLASH_ACCESS_KEY || 'test-ci-key' }}
