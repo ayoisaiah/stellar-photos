@@ -10,6 +10,19 @@ on:
     branches:
       - master
   workflow_dispatch:
+    inputs:
+      chrome:
+        description: "Submit to Chrome Web Store"
+        type: boolean
+        default: true
+      firefox:
+        description: "Submit to Firefox Add-ons"
+        type: boolean
+        default: true
+      edge:
+        description: "Submit to Microsoft Edge Add-ons"
+        type: boolean
+        default: true
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -58,7 +71,7 @@ jobs:
   publish:
     name: Build & Submit to Webstores
     needs: test
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -81,20 +94,20 @@ jobs:
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
 
       - name: Submit to Chrome Web Store
-        if: ${{ env.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL != '' }}
+        if: ${{ env.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL != '' && (github.event_name != 'workflow_dispatch' || inputs.chrome) }}
         run: |
           npx wxt submit \
             --chrome-api-version "v2" \
             --chrome-extension-id "${{ secrets.CHROME_EXTENSION_ID || 'dgjeipdebjigeaanhogpdjdjigogpjmo' }}" \
             --chrome-publisher-id "${{ secrets.CHROME_PUBLISHER_ID }}" \
             --chrome-service-account-client-email "${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}" \
-            --chrome-service-account-private-key "${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}" \
             --chrome-zip dist/*-chrome.zip
         env:
           CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
 
       - name: Submit to Firefox Add-ons
-        if: ${{ env.FIREFOX_JWT_ISSUER != '' }}
+        if: ${{ env.FIREFOX_JWT_ISSUER != '' && (github.event_name != 'workflow_dispatch' || inputs.firefox) }}
         run: |
           npx wxt submit \
             --firefox-extension-id "${{ secrets.FIREFOX_EXTENSION_ID || 'stellar@stellarapp.photos' }}" \
@@ -106,7 +119,7 @@ jobs:
           FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
 
       - name: Submit to Microsoft Edge Add-ons
-        if: ${{ env.EDGE_API_KEY != '' }}
+        if: ${{ env.EDGE_API_KEY != '' && (github.event_name != 'workflow_dispatch' || inputs.edge) }}
         run: |
           npx wxt submit \
             --edge-product-id "${{ secrets.EDGE_PRODUCT_ID || 'oifbedjcmofkjgmjakgbppkocdfpjpjg' }}" \
