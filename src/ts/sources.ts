@@ -4,7 +4,6 @@ import type { CoreSettings } from "./settings";
 import { coreStore } from "./settings";
 import { earthviewSource } from "./sources/earthview";
 import { localSource } from "./sources/local";
-import { smithsonianSource } from "./sources/smithsonian";
 import { unsplashSource } from "./sources/unsplash";
 
 interface PhotoCredit {
@@ -37,7 +36,6 @@ interface ImageSource {
 const bundledImageSources: readonly ImageSource[] = [
   unsplashSource,
   earthviewSource,
-  smithsonianSource,
   localSource,
 ];
 

@@ -96,7 +96,7 @@ test.describe("Photo Downloads", () => {
     await tab.close();
   });
 
-  test("triggers browser download with expected filename for Smithsonian photo", async ({
+  test.skip("triggers browser download with expected filename for Smithsonian photo", async ({
     openNewTab,
   }) => {
     const tab = await openNewTab({ photoCount: 1, sourceId: "smithsonian" });

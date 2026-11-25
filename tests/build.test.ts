@@ -49,7 +49,6 @@ describe("browser packages", () => {
           cwd: process.cwd(),
           env: {
             ...process.env,
-            SMITHSONIAN_API_KEY: "test-smithsonian-key",
             STELLAR_OUT_DIR: TEST_OUT_DIR,
             UNSPLASH_ACCESS_KEY: "test-sentinel-key",
           },
@@ -129,8 +128,6 @@ describe("browser packages", () => {
       const bundle = await readFile(`${root}/background.js`, "utf8");
       expect(bundle).not.toContain('from "');
       expect(bundle).toContain("test-sentinel-key");
-      expect(bundle).toContain("test-smithsonian-key");
-      expect(bundle).not.toContain("__SMITHSONIAN_API_KEY__");
       expect(bundle).not.toContain("__UNSPLASH_ACCESS_KEY__");
     },
   );
@@ -149,27 +146,6 @@ describe("browser packages", () => {
             mode,
           }),
         ).toThrow("UNSPLASH_ACCESS_KEY is required");
-      } finally {
-        vi.unstubAllEnvs();
-      }
-    },
-  );
-
-  it.each(["development", "production"] as const)(
-    "refuses a %s build without a Smithsonian key",
-    (mode) => {
-      vi.stubEnv("UNSPLASH_ACCESS_KEY", "test-key");
-      vi.stubEnv("SMITHSONIAN_API_KEY", " ");
-
-      try {
-        expect(() =>
-          config.vite?.({
-            browser: "chrome",
-            command: mode === "development" ? "serve" : "build",
-            manifestVersion: 3,
-            mode,
-          }),
-        ).toThrow("SMITHSONIAN_API_KEY is required");
       } finally {
         vi.unstubAllEnvs();
       }

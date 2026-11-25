@@ -5,7 +5,7 @@ Hello! Thanks for your interest in contributing to Stellar Photos. Before you op
 ## Development setup
 
 Install Node.js 26+ (see `.node-version`) and npm, then copy `.env.example` to
-`.env` and set your Unsplash and Smithsonian API keys.
+`.env` and set your Unsplash API key.
 
 ```bash
 $ git clone https://github.com/ayoisaiah/stellar-photos

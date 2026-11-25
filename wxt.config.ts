@@ -26,8 +26,6 @@ export default defineConfig({
     host_permissions: [
       "https://api.unsplash.com/*",
       "https://images.unsplash.com/*",
-      "https://api.si.edu/*",
-      "https://ids.si.edu/*",
       "https://www.gstatic.com/prettyearth/*",
     ],
     minimum_chrome_version: browser === "chrome" ? "150" : undefined,
@@ -49,7 +47,6 @@ export default defineConfig({
       ? readEnvironmentFile(process.env.STELLAR_ENV_FILE)
       : { ...loadEnv(mode, process.cwd(), ""), ...process.env };
     const unsplashAccessKey = environment.UNSPLASH_ACCESS_KEY?.trim() ?? "";
-    const smithsonianApiKey = environment.SMITHSONIAN_API_KEY?.trim() ?? "";
 
     const isPreparing =
       process.argv.includes("prepare") ||
@@ -59,11 +56,6 @@ export default defineConfig({
       if (!unsplashAccessKey) {
         throw new Error(
           "UNSPLASH_ACCESS_KEY is required. Copy .env.example to .env and set your key.",
-        );
-      }
-      if (!smithsonianApiKey) {
-        throw new Error(
-          "SMITHSONIAN_API_KEY is required. Copy .env.example to .env and set your key.",
         );
       }
     }
@@ -79,7 +71,6 @@ export default defineConfig({
       define: {
         __APP_VERSION__: JSON.stringify(packageJson.version),
         __UNSPLASH_ACCESS_KEY__: JSON.stringify(unsplashAccessKey),
-        __SMITHSONIAN_API_KEY__: JSON.stringify(smithsonianApiKey),
       },
       server: {
         cors: true,

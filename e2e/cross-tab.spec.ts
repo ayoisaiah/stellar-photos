@@ -41,12 +41,12 @@ test.describe("Cross-tab synchronization", () => {
   }) => {
     const worker = await getWorker();
 
-    // Enable both unsplash and smithsonian, seeded with an unsplash photo
+    // Enable both unsplash and earthview, seeded with an unsplash photo
     await worker.evaluate(async () => {
       await chrome.storage.sync.set({
         coreSettings: {
           version: 1,
-          activeSourceIds: ["unsplash", "smithsonian"],
+          activeSourceIds: ["unsplash", "earthview"],
           photoFrequency: "everyhour",
         },
       });
@@ -62,20 +62,20 @@ test.describe("Cross-tab synchronization", () => {
       .innerText();
     expect(initialPhotographer).toBe("Photographer 1");
 
-    // In Tab A, disable Unsplash, leaving only Smithsonian
+    // In Tab A, disable Unsplash, leaving only Earth View
     await tabA.evaluate(async () => {
       await chrome.storage.sync.set({
         coreSettings: {
           version: 1,
-          activeSourceIds: ["smithsonian"],
+          activeSourceIds: ["earthview"],
           photoFrequency: "everyhour",
         },
       });
     });
 
-    // Tab B detects current photo's source is no longer active and swaps to Smithsonian
+    // Tab B detects current photo's source is no longer active and swaps to Earth View
     await expect(tabB.locator(".bottom-credit")).toContainText(
-      "Smithsonian Open Access",
+      "Google Earth View",
     );
 
     await tabA.close();
@@ -93,7 +93,7 @@ test.describe("Cross-tab synchronization", () => {
         await chrome.storage.sync.set({
           coreSettings: {
             version: 1,
-            activeSourceIds: ["unsplash", "smithsonian"],
+            activeSourceIds: ["unsplash", "earthview"],
             photoFrequency: "everyhour",
           },
         });
@@ -111,13 +111,13 @@ test.describe("Cross-tab synchronization", () => {
       ).toBeVisible();
 
       if (cached) {
-        await seedPhotos(worker, 1, "landscape", "smithsonian");
+        await seedPhotos(worker, 1, "landscape", "earthview");
         await tab
           .getByRole("button", { name: "Photo history", exact: true })
           .click();
         await expect(
           tab.getByRole("button", {
-            name: "Set Smithsonian Work 1 as background",
+            name: "Set Earth as background",
           }),
         ).toBeVisible();
       }
@@ -133,7 +133,7 @@ test.describe("Cross-tab synchronization", () => {
         .click();
 
       await expect(tab.locator(".bottom-credit")).toContainText(
-        "Smithsonian Open Access",
+        "Google Earth View",
       );
       await expect
         .poll(async () => {
@@ -144,12 +144,12 @@ test.describe("Cross-tab synchronization", () => {
               ?.sourceId;
           });
         })
-        .toBe("smithsonian");
+        .toBe("earthview");
 
       await tab.reload();
       await tab.mouse.move(100, 100);
       await expect(tab.locator(".bottom-credit")).toContainText(
-        "Smithsonian Open Access",
+        "Google Earth View",
       );
       await expect(
         tab.getByRole("button", { name: "Unpin this image", exact: true }),

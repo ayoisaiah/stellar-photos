@@ -71,7 +71,7 @@ test.describe("Panels and Overlays", () => {
     await tab.close();
   });
 
-  test("Smithsonian photo shows correct credit and omits info button", async ({
+  test.skip("Smithsonian photo shows correct credit and omits info button", async ({
     openNewTab,
   }) => {
     const tab = await openNewTab({ photoCount: 1, sourceId: "smithsonian" });

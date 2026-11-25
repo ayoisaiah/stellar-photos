@@ -20,7 +20,6 @@ import {
 import { FREQUENCIES, renderRadioGroup } from "./settings-form";
 import "./local-settings";
 import "./lucide-icon";
-import "./smithsonian-settings";
 import "./unsplash-settings";
 
 import type { DisplaySettings } from "../settings";
