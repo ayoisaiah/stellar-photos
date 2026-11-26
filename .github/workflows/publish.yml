@@ -1,9 +1,8 @@
 name: Publish
 
 on:
-  push:
-    tags:
-      - 'v*'
+  repository_dispatch:
+    types: [publish]
   workflow_dispatch:
     inputs:
       chrome:
@@ -20,29 +19,18 @@ on:
         default: true
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.client_payload.tag_name || github.ref }}
   cancel-in-progress: false
 
 jobs:
-  test:
-    name: Lint, Typecheck & Test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Run verification suite
-        uses: ./.github/actions/verify
-        with:
-          unsplash-access-key: ${{ secrets.UNSPLASH_ACCESS_KEY || 'test-ci-key' }}
-
   publish:
     name: Build & Submit to Webstores
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.client_payload.tag || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
